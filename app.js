@@ -45,6 +45,33 @@
   document.getElementById('reopen-close').addEventListener('click', () => closeXapp());
   dialog.addEventListener('cancel', event => { event.preventDefault(); closeXapp(); });
   reopen.addEventListener('click', () => openXapp(lastUrl));
+  const notes = document.getElementById('notes-text');
+  const notesStatus = document.getElementById('notes-status');
+  const notesKey = 'mapfre-a5-poc-notas-v1';
+  try { notes.value = localStorage.getItem(notesKey) || ''; }
+  catch { notesStatus.textContent = 'Não foi possível recuperar as anotações neste navegador. Use o download para guardá-las.'; }
+  notes.addEventListener('input', () => {
+    try {
+      localStorage.setItem(notesKey, notes.value);
+      notesStatus.textContent = 'Anotações salvas neste navegador. Elas não são enviadas automaticamente.';
+    } catch {
+      notesStatus.textContent = 'Não foi possível salvar neste navegador. Baixe suas anotações para guardá-las.';
+    }
+  });
+  document.getElementById('download-notes').addEventListener('click', () => {
+    if (!notes.value.trim()) {
+      notesStatus.textContent = 'Escreva uma anotação antes de baixar.';
+      notes.focus();
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([notes.value], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'anotacoes-poc-mapfre.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notesStatus.textContent = 'Download iniciado. As anotações não são enviadas automaticamente.';
+  });
   window.addEventListener('load', async () => {
     const jobs = [
       (async () => {
@@ -67,4 +94,5 @@
     renderStatus();
   });
 })();
+
 
