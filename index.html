@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Mapfre + A5 Solutions | Experiência de atendimento</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brands" aria-label="Mapfre e A5 Solutions"><span class="mapfre">mapfre</span><span class="divider"></span><span class="a5">A5 <small>Solutions</small></span></div><span class="badge">AMBIENTE DE DEMONSTRAÇÃO</span></div></header>
+<main>
+  <section class="hero"><div><p class="eyebrow">MAPFRE + A5 SOLUTIONS</p><h1>Uma conversa.<br><em>Novas possibilidades.</em></h1><p class="intro">Experimente o atendimento inteligente e conheça uma jornada mais simples, próxima e conectada.</p></div><div class="graphic" aria-hidden="true"><span class="bubble b1">✳</span><span class="bubble b2">● ● ●</span><span class="ring"></span></div></section>
+  <section class="experience" aria-labelledby="start-title"><div class="section-head"><div><p class="eyebrow">ESCOLHA COMO COMEÇAR</p><h2 id="start-title">Como você prefere conversar?</h2></div><p>Escolha uma das opções abaixo para iniciar sua experiência.</p></div>
+  <div class="cards"><article class="card"><div class="icon" aria-hidden="true">☎</div><h3>Conversar por voz</h3><p>Fale naturalmente com nossa assistente, direto pelo navegador.</p><ol><li>Selecione o botão de voz na tela.</li><li>Permita o acesso ao microfone.</li><li>Inicie a conversa e siga as orientações.</li></ol><div class="hint">Use fones de ouvido para uma melhor experiência.</div></article>
+  <article class="card"><div class="icon blue" aria-hidden="true">✉</div><h3>Conversar por chat</h3><p>Prefere escrever? Abra o chat e envie uma mensagem.</p><ol><li>Selecione o ícone de chat na tela.</li><li>Digite sua mensagem.</li><li>Continue a conversa no seu ritmo.</li></ol><div class="hint">Você pode experimentar as duas jornadas.</div></article></div><p class="widget-status" id="status" role="status" aria-live="polite">Carregando os canais de atendimento…</p></section>
+  <section class="note"><span aria-hidden="true">✦</span><p><strong>Uma experiência que acompanha você.</strong><br>Durante a conversa por voz, uma tela interativa poderá aparecer automaticamente para apoiar o atendimento.</p></section>
+</main>
+<footer><div><span>MAPFRE <b>×</b> A5 Solutions</span><span>Uma demonstração de atendimento com NiCE Cognigy</span></div></footer>
+<dialog id="xapp-dialog" aria-labelledby="xapp-title"><div class="dialog-head"><div><p class="eyebrow">ATENDIMENTO INTERATIVO</p><h2 id="xapp-title">Continue seu atendimento</h2></div><button id="close-xapp" type="button" aria-label="Fechar tela interativa">×</button></div><p class="dialog-copy">Preencha as informações abaixo e continue a conversa por voz.</p><iframe id="xapp-frame" title="Tela interativa do atendimento" allow="geolocation" referrerpolicy="no-referrer"></iframe><div class="dialog-foot"><a id="xapp-link" target="_blank" rel="noopener noreferrer">Abrir em outra aba</a><button id="reopen-close" type="button">Fechar</button></div></dialog>
+<button type="button" id="reopen" hidden>Retomar tela interativa</button>
+<script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
+<script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
+<script src="app.js"></script>
+</body></html>
