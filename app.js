@@ -49,7 +49,8 @@
     const jobs = [
       (async () => {
         if (typeof window.initWebRTCWidget !== 'function') return;
-        const widget = await window.initWebRTCWidget(VOICE);
+        const widget = await window.initWebRTCWidget(VOICE, { ui: { labels: { callButton: "Iniciar chamada", endButton: "Encerrar chamada", listenLabel: "Ouvindo" } } });
+        if (typeof widget.updateSettings === 'function') widget.updateSettings({ webrtcWidgetConfig: { label: 'Atendimento Mapfre', tagline: 'Converse por voz', theme: 'CLEAN_WHITE' } });
         widget.on('newRTCSession', session => {
           session.on('newInfo', handleInfo);
           ['ended', 'terminated', 'failed'].forEach(event => session.on(event, () => closeXapp(true)));
@@ -58,7 +59,7 @@
       })(),
       (async () => {
         if (typeof window.initWebchat !== 'function') return;
-        await window.initWebchat(CHAT);
+        await window.initWebchat(CHAT, { settings: { layout: { title: "Atendimento Mapfre" }, homeScreen: { welcomeText: "Olá! Bem-vindo ao atendimento da Mapfre." } } });
         chatReady = true;
       })()
     ];
@@ -66,3 +67,4 @@
     renderStatus();
   });
 })();
+
