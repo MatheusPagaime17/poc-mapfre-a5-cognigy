@@ -10,60 +10,46 @@
   let voiceReady = false;
   let chatReady = false;
   let activeSession = null;
-  let sendingCpf = false;
-  const keypad = document.getElementById('cpf-dialog');
-  const cpfInput = document.getElementById('cpf-input');
+  const keypad = document.getElementById('cpf-panel');
   const cpfStatus = document.getElementById('cpf-status');
   const cpfOpen = document.getElementById('open-cpf');
-  const cpfSend = document.getElementById('send-cpf');
+  const cpfKeys = document.getElementById('cpf-keys');
+  let cpfDigits = 0;
+  let cpfTimer = null;
+  function connected() { return Boolean(activeSession && activeSession.status === 'answered'); }
   function updateCpfControls() {
-    const connected = Boolean(activeSession && activeSession.status === 'answered');
-    cpfOpen.disabled = !connected;
-    cpfSend.disabled = !connected || sendingCpf || cpfInput.value.replace(/\D/g, '').length !== 11;
+    cpfOpen.disabled = !connected();
+    for (const key of cpfKeys.querySelectorAll('button')) key.disabled = !connected() || cpfDigits >= 11;
   }
-  function closeCpf() {
-    if (keypad.open) keypad.close();
-    cpfInput.value = '';
-    cpfStatus.textContent = '';
+  function closeCpf() { keypad.hidden = true; cpfOpen.setAttribute('aria-expanded','false'); }
+  function resetCpf() {
+    clearTimeout(cpfTimer); cpfDigits = 0;
+    cpfStatus.textContent = 'Nenhum número digitado.';
     updateCpfControls();
   }
   cpfOpen.addEventListener('click', () => {
-    if (!activeSession || activeSession.status !== 'answered') return;
-    cpfStatus.textContent = 'Digite os onze números e confira antes de enviar.';
-    keypad.showModal();
-    cpfInput.focus();
+    if (!connected()) return;
+    keypad.hidden = !keypad.hidden;
+    cpfOpen.setAttribute('aria-expanded', String(!keypad.hidden));
   });
   document.getElementById('close-cpf').addEventListener('click', closeCpf);
-  keypad.addEventListener('cancel', event => { event.preventDefault(); closeCpf(); });
-  cpfInput.addEventListener('input', () => {
-    cpfInput.value = cpfInput.value.replace(/\D/g, '').slice(0, 11);
-    updateCpfControls();
-  });
-  document.getElementById('cpf-keys').addEventListener('click', event => {
+  cpfKeys.addEventListener('click', event => {
     const key = event.target.closest('button[data-key]');
-    if (!key) return;
-    if (key.dataset.key === 'backspace') cpfInput.value = cpfInput.value.slice(0, -1);
-    else if (cpfInput.value.length < 11) cpfInput.value += key.dataset.key;
-    cpfInput.dispatchEvent(new Event('input'));
-  });
-  cpfSend.addEventListener('click', () => {
-    const digits = cpfInput.value.replace(/\D/g, '');
-    if (!activeSession || activeSession.status !== 'answered' || digits.length !== 11 || sendingCpf) return;
+    if (!key || !connected() || cpfDigits >= 11) return;
     if (typeof activeSession.sendDtmf !== 'function') {
-      cpfStatus.textContent = 'O teclado não está disponível nesta chamada. Você pode informar o CPF por voz.';
+      cpfStatus.textContent = 'Teclado indisponível. Informe o CPF por voz.';
       return;
     }
-    sendingCpf = true;
-    updateCpfControls();
     try {
-      activeSession.sendDtmf(digits);
-      cpfInput.value = '';
-      cpfStatus.textContent = 'Enviando CPF. Aguarde a resposta da MarIA.';
-      setTimeout(() => { sendingCpf = false; updateCpfControls(); }, 10000);
-    } catch {
-      cpfStatus.textContent = 'Não foi possível enviar. Confira a chamada e tente novamente.';
-      sendingCpf = false;
+      activeSession.sendDtmf(key.dataset.key);
+      cpfDigits++;
+      clearTimeout(cpfTimer);
+      cpfStatus.textContent = cpfDigits === 11 ? '11 números digitados. Aguarde a MarIA.' : cpfDigits + ' de 11 números digitados.';
+      if (cpfDigits === 11) cpfTimer = setTimeout(resetCpf, 12000);
+      else cpfTimer = setTimeout(() => { cpfDigits = 0; cpfStatus.textContent = 'Tempo esgotado. Aguarde e digite o CPF novamente.'; updateCpfControls(); }, 8500);
       updateCpfControls();
+    } catch {
+      cpfStatus.textContent = 'Não foi possível enviar este número. Informe o CPF por voz.';
     }
   });
   function renderStatus() {
@@ -142,6 +128,7 @@
           ['ended', 'terminated', 'failed'].forEach(event => session.on(event, () => {
             if (activeSession === session) activeSession = null;
             closeCpf();
+            resetCpf();
             closeXapp(true);
           }));
         });
