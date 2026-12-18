@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Mapfre + A5 Solutions | Experiência de atendimento</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="top"><div class="top-inner"><div class="brands" aria-label="Mapfre e A5 Solutions"><span class="mapfre">mapfre</span><span class="divider"></span><span class="a5">A5 <small>Solutions</small></span></div><a class="notes-link" href="#anotacoes">Anotações</a></div></header>
 <main>
-  <section class="hero"><div><p class="eyebrow">MAPFRE + A5 SOLUTIONS</p><h1>Uma conversa.<br><em>Novas possibilidades.</em></h1><p class="intro">Experimente o atendimento inteligente e conheça uma jornada mais simples, próxima e conectada.</p></div><div class="graphic" aria-hidden="true"><span class="bubble b1">✳</span><span class="bubble b2">● ● ●</span><span class="ring"></span></div></section>  <section class="experience" aria-labelledby="guia-teste-title"><div class="section-head"><div><p class="eyebrow">GUIA PARA A POC</p><h2 id="guia-teste-title">Jornada de acionamento de sinistro de veículo</h2></div></div><details class="card" open><summary><strong>Como realizar seu teste</strong></summary><p><strong>Cliente:</strong> Leandro Guilherme<br><strong>CPF de teste:</strong> 123.456.789-01<br><strong>Veículo:</strong> Toyota Corolla 2020 · placa AKM4U27</p><ol><li>Escolha voz ou chat e conte naturalmente o que aconteceu, por exemplo uma colisão, um roubo ou uma enchente.</li><li>A MarIA pedirá o CPF e encaminhará você ao Matheus, que coletará os dados necessários sobre a ocorrência.</li><li>Antes do registro, escolha entre <strong>conferir em uma página</strong> ou <strong>prosseguir diretamente</strong>. A página é opcional; se a escolher, revise os dados e confirme ou peça correção.</li><li>Ao concluir, você poderá responder a uma breve pesquisa. Registre suas observações no campo de anotações abaixo e baixe o arquivo para compartilhá-las.</li></ol><p>Os dados do cliente e do veículo são fictícios. O registro de atendimento gera um ticket de teste no HubSpot e não confirma abertura oficial de sinistro ou cobertura.</p></details></section>
+  <section class="hero"><div><p class="eyebrow">MAPFRE + A5 SOLUTIONS</p><h1>Uma conversa.<br><em>Novas possibilidades.</em></h1><p class="intro">Experimente o atendimento inteligente e conheça uma jornada mais simples, próxima e conectada.</p></div><div class="graphic" aria-hidden="true"><span class="bubble b1">✳</span><span class="bubble b2">● ● ●</span><span class="ring"></span></div></section>  <section class="experience" aria-labelledby="guia-teste-title"><div class="section-head"><div><p class="eyebrow">GUIA PARA A POC</p><h2 id="guia-teste-title">Jornada de acionamento de sinistro de veículo</h2></div></div><details class="card" open><summary><strong>Como realizar seu teste</strong></summary><p><strong>Cliente:</strong> Leandro Guilherme<br><strong>CPF de teste:</strong> 123.456.789-01<br><strong>Veículo:</strong> Toyota Corolla 2020 · placa AKM4U27</p><ol><li>Escolha voz ou chat e conte naturalmente o que aconteceu, por exemplo uma colisão, um roubo ou uma enchente.</li><li>A MarIA pedirá o CPF. Você pode falar os onze números ou, durante a chamada de voz, usar o botão Teclado do CPF. Aguarde ela pedir o CPF antes de enviá-lo. Em seguida, ela encaminhará você ao Matheus, que coletará os dados da ocorrência.</li><li>Antes do registro, escolha entre <strong>conferir em uma página</strong> ou <strong>prosseguir diretamente</strong>. A página é opcional; se a escolher, revise os dados e confirme ou peça correção.</li><li>Ao concluir, você poderá responder a uma breve pesquisa. Registre suas observações no campo de anotações abaixo e baixe o arquivo para compartilhá-las.</li></ol><p>Os dados do cliente e do veículo são fictícios. O registro de atendimento gera um ticket de teste no HubSpot e não confirma abertura oficial de sinistro ou cobertura.</p></details></section>
 
 
 
@@ -23,11 +23,23 @@
   <section class="note"><span aria-hidden="true">✦</span><p><strong>A conferência é sua escolha.</strong><br>Se optar pela página durante o atendimento, uma tela interativa será exibida para revisar as informações.</p></section>
 </main>
 <footer><div><span>MAPFRE <b>×</b> A5 Solutions</span><span>Uma demonstração de atendimento com NiCE Cognigy</span></div></footer>
+<button type="button" id="open-cpf" class="cpf-launch" disabled aria-haspopup="dialog">Teclado do CPF</button>
+<dialog id="cpf-dialog" class="cpf-dialog" aria-labelledby="cpf-title" aria-describedby="cpf-help">
+  <div class="dialog-head"><div><p class="eyebrow">CHAMADA DE VOZ</p><h2 id="cpf-title">Informar CPF</h2></div><button id="close-cpf" type="button" aria-label="Fechar teclado">×</button></div>
+  <div class="cpf-body"><p id="cpf-help">Quando a MarIA pedir o CPF, digite os 11 números, confira e toque em enviar.</p>
+  <label for="cpf-input">CPF</label><input id="cpf-input" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Somente números">
+  <div class="cpf-keys" id="cpf-keys" aria-label="Teclado numérico">
+    <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+    <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+    <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+    <span></span><button type="button" data-key="0">0</button><button type="button" data-key="backspace" aria-label="Apagar último número">⌫</button>
+  </div><button id="send-cpf" class="cpf-send" type="button" disabled>Enviar CPF</button><p id="cpf-status" role="status" aria-live="polite"></p></div>
+</dialog>
 <dialog id="xapp-dialog" aria-labelledby="xapp-title"><div class="dialog-head"><div><p class="eyebrow">ATENDIMENTO INTERATIVO</p><h2 id="xapp-title">Continue seu atendimento</h2></div><button id="close-xapp" type="button" aria-label="Fechar tela interativa">×</button></div><p class="dialog-copy">Confira as informações e siga as orientações da tela para continuar a conversa.</p><iframe id="xapp-frame" title="Tela interativa do atendimento" allow="geolocation" referrerpolicy="no-referrer"></iframe><div class="dialog-foot"><a id="xapp-link" target="_blank" rel="noopener noreferrer">Abrir em outra aba</a><button id="reopen-close" type="button">Fechar</button></div></dialog>
 <button type="button" id="reopen" hidden>Retomar tela interativa</button>
 <script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
-<script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
-<script src="app.js?v=2"></script>
+<script src="https://github.com/Cognigy/click-to-call-widget/releases/download/0.3.0/webRTCWidget.js"></script>
+<script src="app.js?v=3"></script>
 </body></html>
 
 

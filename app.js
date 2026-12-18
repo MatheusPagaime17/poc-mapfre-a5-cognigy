@@ -9,6 +9,63 @@
   let lastUrl = '';
   let voiceReady = false;
   let chatReady = false;
+  let activeSession = null;
+  let sendingCpf = false;
+  const keypad = document.getElementById('cpf-dialog');
+  const cpfInput = document.getElementById('cpf-input');
+  const cpfStatus = document.getElementById('cpf-status');
+  const cpfOpen = document.getElementById('open-cpf');
+  const cpfSend = document.getElementById('send-cpf');
+  function updateCpfControls() {
+    const connected = Boolean(activeSession && activeSession.status === 'answered');
+    cpfOpen.disabled = !connected;
+    cpfSend.disabled = !connected || sendingCpf || cpfInput.value.replace(/\D/g, '').length !== 11;
+  }
+  function closeCpf() {
+    if (keypad.open) keypad.close();
+    cpfInput.value = '';
+    cpfStatus.textContent = '';
+    updateCpfControls();
+  }
+  cpfOpen.addEventListener('click', () => {
+    if (!activeSession || activeSession.status !== 'answered') return;
+    cpfStatus.textContent = 'Digite os onze números e confira antes de enviar.';
+    keypad.showModal();
+    cpfInput.focus();
+  });
+  document.getElementById('close-cpf').addEventListener('click', closeCpf);
+  keypad.addEventListener('cancel', event => { event.preventDefault(); closeCpf(); });
+  cpfInput.addEventListener('input', () => {
+    cpfInput.value = cpfInput.value.replace(/\D/g, '').slice(0, 11);
+    updateCpfControls();
+  });
+  document.getElementById('cpf-keys').addEventListener('click', event => {
+    const key = event.target.closest('button[data-key]');
+    if (!key) return;
+    if (key.dataset.key === 'backspace') cpfInput.value = cpfInput.value.slice(0, -1);
+    else if (cpfInput.value.length < 11) cpfInput.value += key.dataset.key;
+    cpfInput.dispatchEvent(new Event('input'));
+  });
+  cpfSend.addEventListener('click', () => {
+    const digits = cpfInput.value.replace(/\D/g, '');
+    if (!activeSession || activeSession.status !== 'answered' || digits.length !== 11 || sendingCpf) return;
+    if (typeof activeSession.sendDtmf !== 'function') {
+      cpfStatus.textContent = 'O teclado não está disponível nesta chamada. Você pode informar o CPF por voz.';
+      return;
+    }
+    sendingCpf = true;
+    updateCpfControls();
+    try {
+      activeSession.sendDtmf(digits);
+      cpfInput.value = '';
+      cpfStatus.textContent = 'Enviando CPF. Aguarde a resposta da MarIA.';
+      setTimeout(() => { sendingCpf = false; updateCpfControls(); }, 10000);
+    } catch {
+      cpfStatus.textContent = 'Não foi possível enviar. Confira a chamada e tente novamente.';
+      sendingCpf = false;
+      updateCpfControls();
+    }
+  });
   function renderStatus() {
     status.textContent = voiceReady && chatReady ? 'Canais carregados. Selecione um dos ícones de atendimento na tela.' :
       voiceReady ? 'Voz disponível. Não foi possível carregar o chat; atualize a página para tentar novamente.' :
@@ -79,8 +136,14 @@
         const widget = await window.initWebRTCWidget(VOICE, { ui: { labels: { callButton: "Iniciar chamada", endButton: "Encerrar chamada", listenLabel: "Ouvindo" } } });
         if (typeof widget.updateSettings === 'function') widget.updateSettings({ webrtcWidgetConfig: { label: 'Atendimento Mapfre', tagline: 'Converse por voz', theme: 'CLEAN_WHITE' } });
         widget.on('newRTCSession', session => {
+          activeSession = session;
+          session.on('answered', updateCpfControls);
           session.on('newInfo', handleInfo);
-          ['ended', 'terminated', 'failed'].forEach(event => session.on(event, () => closeXapp(true)));
+          ['ended', 'terminated', 'failed'].forEach(event => session.on(event, () => {
+            if (activeSession === session) activeSession = null;
+            closeCpf();
+            closeXapp(true);
+          }));
         });
         voiceReady = true;
       })(),
