@@ -16,6 +16,34 @@
   const cpfKeys = document.getElementById('cpf-keys');
   let cpfDigits = 0;
   let cpfTimer = null;
+  let toneAudio = null;
+  const dtmfFrequencies = {
+    '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+    '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+    '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+    '0': [941, 1336]
+  };
+  function playKeyTone(digit) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass || !dtmfFrequencies[digit]) return;
+      toneAudio ||= new AudioContextClass();
+      if (toneAudio.state === 'suspended') toneAudio.resume().catch(() => {});
+      const now = toneAudio.currentTime;
+      const gain = toneAudio.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+      gain.connect(toneAudio.destination);
+      dtmfFrequencies[digit].forEach(frequency => {
+        const oscillator = toneAudio.createOscillator();
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gain);
+        oscillator.start(now);
+        oscillator.stop(now + 0.12);
+      });
+    } catch { /* A ausência de áudio local não impede o sinal DTMF. */ }
+  }
   function connected() { return Boolean(activeSession && activeSession.status === 'answered'); }
   function updateCpfControls() {
     cpfOpen.disabled = !connected();
@@ -41,7 +69,13 @@
       return;
     }
     try {
-      activeSession.sendDtmf(key.dataset.key);
+      const sipSession = activeSession.jssipRtcSession;
+      if (sipSession && typeof sipSession.sendDTMF === 'function') {
+        sipSession.sendDTMF(key.dataset.key, { duration: 100, interToneGap: 100, transportType: 'INFO' });
+      } else {
+        activeSession.sendDtmf(key.dataset.key);
+      }
+      playKeyTone(key.dataset.key);
       cpfDigits++;
       clearTimeout(cpfTimer);
       cpfStatus.textContent = cpfDigits === 11 ? '11 números digitados. Aguarde a MarIA.' : cpfDigits + ' de 11 números digitados.';
