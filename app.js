@@ -71,7 +71,7 @@
     try {
       const sipSession = activeSession.jssipRtcSession;
       if (sipSession && typeof sipSession.sendDTMF === 'function') {
-        sipSession.sendDTMF(key.dataset.key, { duration: 70, interToneGap: 50, transportType: 'INFO' });
+        sipSession.sendDTMF(key.dataset.key, { duration: 100, interToneGap: 100, transportType: 'INFO' });
       } else {
         activeSession.sendDtmf(key.dataset.key);
       }
